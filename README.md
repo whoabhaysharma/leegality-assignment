@@ -1,134 +1,89 @@
 # Leegality Frontend Assessment
 
-A simple e-commerce product listing app built with React. You can browse products, filter them by category/price/brand, search, and view product details.
+Built a product listing app with React - browse stuff, filter by category/price/brand, search, and check out product details.
 
-## Getting Started
+## Running It
 
-First, make sure you have Node.js installed (version 18 or higher works fine).
+You'll need Node.js (v18+).
 
 ```bash
-# Clone the repo
-git clone <repository-url>
+git clone <repo-url>
 cd leegality-ecommerce
-
-# Install dependencies
 npm install
-
-# Run the dev server
 npm run dev
 ```
 
-Then open [http://localhost:5173](http://localhost:5173) in your browser. That's it.
+Hit up http://localhost:5173 and you're good.
 
-Other commands you might need:
-- `npm run build` - builds for production
-- `npm run preview` - previews the production build
-- `npm run lint` - runs the linter
+## The Two Screens
 
-## What It Does
+**Listing Page** - grid of products with a filter sidebar. Pick a category, set a price range, toggle brands. Pagination at the bottom.
 
-Two main screens:
+**Detail Page** - click a product, see the full picture with description, brand, category, reviews. Pagination here too so you can flip between products.
 
-**Product Listing Page** - shows products in a grid with filters on the left sidebar. You can filter by category, price range, and brand. Pagination at the bottom lets you navigate through pages.
+## What I Assumed
 
-**Product Detail Page** - click any product to see its full details including description, brand, category, and reviews. There's pagination at the bottom to jump between products.
+- DummyJSON API works fine and doesn't go down. In production I'd add retries and error recovery.
+- Price and brand filters are client-side because the API doesn't support them. Category and search go through the API.
+- Filters don't survive a page refresh. Could use localStorage but kept it simple.
+- Reviews are static - the API doesn't give us per-product reviews.
+- The detail page assumes 30 total products since the API doesn't tell us otherwise.
 
-## Assumptions
+## Why I Built It This Way
 
-I made a few assumptions while building this:
+**Context over Redux** - this app isn't big enough for Redux. Context handles the filter state just fine. Would reconsider if it grew.
 
-1. **The DummyJSON API is reliable** - I'm assuming it's always available and returns consistent data. In a real app, I'd add retry logic and offline handling.
+**Tailwind over CSS Modules** - faster to iterate, consistent styling. For a bigger project with a design system I'd go with modules or styled-components.
 
-2. **Price and brand filtering has to be client-side** - The DummyJSON API doesn't support filtering by price or brand, so I fetch products from the API (with category/search applied) and then filter locally for price and brand.
+**The filtering situation** - DummyJSON lets you filter by category and search server-side, which is great. But price and brand? Nope. So when those filters are active, I grab 50 products and filter locally. Not ideal but it works within the API's limits.
 
-3. **Filters don't persist on refresh** - The filter state lives in React Context, which resets when you reload the page. I could have used localStorage to persist them, but kept it simple for this assessment.
+**Debounce on search** - created a custom hook so we're not spamming the API on every keystroke. Half a second delay feels about right.
 
-4. **Reviews are hardcoded** - The DummyJSON API doesn't have a reviews endpoint for individual products, so I used static review data.
-
-5. **30 total products for detail pagination** - The detail page pagination assumes there are 30 products total since the API doesn't expose this count directly.
-
-## How I Built It
-
-**Why React Context instead of Redux?**
-For this scale, Context is enough. Redux would be overkill and add unnecessary boilerplate. If this grew into a larger app with more complex state, I'd consider Redux or Zustand.
-
-**Why Tailwind instead of CSS Modules?**
-Tailwind lets me move faster and keeps styling consistent. For a bigger project with a design system, I might use CSS Modules or styled-components for more control.
-
-**Why separate API calls for category/search vs price/brand?**
-The DummyJSON API supports category and server-side search (`/products/search?q=`), so I use those. But it doesn't support price or brand filtering, so those have to be done client-side. When price/brand filters are active, I fetch 50 products and filter locally.
-
-**Custom debounce hook** - Created `useDebounce` to avoid hammering the API on every keystroke while searching. 500ms delay feels natural.
-
-**Component structure** - Reusable components go in `components/common/` (Spinner, ErrorMessage, StarRating). Feature components sit at the component root (ProductCard, FilterSidebar, Pagination). Pages handle layout and data fetching.
-
-## Project Structure
+## What's Where
 
 ```
 src/
 ├── components/
-│   ├── common/
-│   │   ├── Spinner.jsx         # Loading indicator
-│   │   ├── ErrorMessage.jsx    # Error display with retry
-│   │   └── StarRating.jsx      # Reusable star rating
-│   ├── Header.jsx              # Top nav with search
-│   ├── FilterSidebar.jsx       # Left filter panel
-│   ├── Pagination.jsx          # Page navigation
-│   └── ProductCard.jsx         # Product grid card
+│   ├── common/         → Spinner, ErrorMessage, StarRating
+│   ├── Header.jsx      → top bar with search
+│   ├── FilterSidebar.jsx → left filter panel
+│   ├── Pagination.jsx  → page navigation
+│   └── ProductCard.jsx → grid card
 ├── pages/
-│   ├── ProductListing.jsx      # Main listing page
-│   └── ProductDetail.jsx       # Product detail page
+│   ├── ProductListing.jsx
+│   └── ProductDetail.jsx
 ├── hooks/
-│   ├── useProducts.js          # Data fetching hooks
-│   └── useDebounce.js          # Debounce utility
+│   ├── useProducts.js  → data fetching
+│   └── useDebounce.js  → debounce utility
 ├── context/
-│   └── FilterContext.jsx       # Filter state management
+│   └── FilterContext.jsx
 ├── services/
-│   └── api.js                  # API layer
+│   └── api.js
 └── utils/
-    └── helpers.js              # Utility functions
+    └── helpers.js
 ```
 
-## If I Had More Time
+## What I'd Do Differently
 
-Honestly, there's a lot I'd improve:
+**Better loading states** - skeleton screens instead of spinners. Feels snappier.
 
-**Better UX**
-- Skeleton loading screens instead of spinners - feels faster
-- URL sync so filters are shareable and survive page refresh
-- Sort options (by price, rating, name)
-- Smooth transitions when navigating between pages
+**URL sync** - filters in the query string so you can share links and hit back without losing your place.
 
-**Code Quality**
-- Unit tests with Jest and React Testing Library
-- E2E tests with Playwright
-- TypeScript for better type safety
-- Proper error boundaries
+**Sorting** - by price, rating, name. Pretty basic but missing.
 
-**Features**
-- Shopping cart with localStorage persistence
-- Wishlist/favorites
-- Infinite scroll as an alternative to pagination
-- Better mobile gestures (swipe to close sidebar)
+**Tests** - Jest + React Testing Library for unit tests, Playwright for E2E. Didn't have time.
 
-**Performance**
-- Virtual scrolling for large product lists
-- Image lazy loading with intersection observer
-- Caching API responses to avoid redundant requests
+**Cart & Wishlist** - obvious e-commerce features I skipped.
 
-**Polish**
-- Keyboard navigation support
-- Better accessibility (ARIA labels, focus management)
-- Dark mode toggle
-- PWA with offline support
+**TypeScript** - would've caught some bugs early.
 
-## Tech Stack
+**Infinite scroll** - as an option alongside pagination.
 
-- React 19
-- Vite
-- React Router v7
-- Tailwind CSS
-- Lucide React (icons)
+**Dark mode** - because why not.
+
+## Tech
+
+React 19, Vite, React Router v7, Tailwind CSS, Lucide icons.
 
 ## License
 
