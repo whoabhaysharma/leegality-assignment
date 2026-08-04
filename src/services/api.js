@@ -19,6 +19,12 @@ export const api = {
     return response.json();
   },
 
+  async getAllProducts() {
+    const response = await fetch(`${BASE_URL}/products?limit=0`);
+    if (!response.ok) throw new Error('Failed to fetch products');
+    return response.json();
+  },
+
   async getCategories() {
     const response = await fetch(`${BASE_URL}/products/categories`);
     if (!response.ok) throw new Error('Failed to fetch categories');

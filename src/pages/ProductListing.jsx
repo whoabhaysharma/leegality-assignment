@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useFilters } from '../context/FilterContext';
-import { useProducts, useCategories } from '../hooks/useProducts';
-import { filterProducts, getUniqueBrands } from '../utils/helpers';
+import { useProducts, useAllProducts, useCategories } from '../hooks/useProducts';
+import { getUniqueBrands } from '../utils/helpers';
 import { ProductCard } from '../components/ProductCard';
 import { FilterSidebar } from '../components/FilterSidebar';
 import { Pagination } from '../components/Pagination';
@@ -11,40 +11,54 @@ import { SlidersHorizontal } from 'lucide-react';
 
 export function ProductListing() {
   const { filters, currentPage, itemsPerPage, setCurrentPage } = useFilters();
-  const [allProducts, setAllProducts] = useState([]);
-  const [allBrands, setAllBrands] = useState([]);
   const [showFilters, setShowFilters] = useState(true);
 
   const skip = (currentPage - 1) * itemsPerPage;
 
+  const hasPriceFilter = filters.minPrice || filters.maxPrice;
+  const hasBrandFilter = filters.brands.length > 0;
+  const needsClientFilter = hasPriceFilter || hasBrandFilter;
+
   const {
-    products: fetchedProducts,
-    loading,
-    error,
+    products: apiProducts,
+    total: apiTotal,
+    loading: apiLoading,
+    error: apiError,
   } = useProducts({
-    limit: 100,
-    skip: 0,
+    limit: needsClientFilter ? 100 : itemsPerPage,
+    skip: needsClientFilter ? 0 : skip,
     category: filters.category || null,
     search: filters.search || null,
   });
 
+  const {
+    products: allProducts,
+    loading: allLoading,
+  } = useAllProducts();
+
   const { categories } = useCategories();
 
-  useEffect(() => {
-    if (fetchedProducts.length > 0) {
-      setAllProducts(fetchedProducts);
-      setAllBrands(getUniqueBrands(fetchedProducts));
-    }
-  }, [fetchedProducts]);
+  const sourceProducts = needsClientFilter ? allProducts : apiProducts;
 
-  const filteredProducts = filterProducts(allProducts, {
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    brands: filters.brands,
-  });
+  const filteredProducts = useMemo(() => {
+    return sourceProducts.filter((product) => {
+      if (hasPriceFilter) {
+        const price = product.price;
+        if (filters.minPrice && price < Number(filters.minPrice)) return false;
+        if (filters.maxPrice && price > Number(filters.maxPrice)) return false;
+      }
+      if (hasBrandFilter && !filters.brands.includes(product.brand)) return false;
+      return true;
+    });
+  }, [sourceProducts, filters.minPrice, filters.maxPrice, filters.brands, hasPriceFilter, hasBrandFilter]);
+
+  const allBrands = useMemo(() => getUniqueBrands(allProducts), [allProducts]);
 
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
   const paginatedProducts = filteredProducts.slice(skip, skip + itemsPerPage);
+
+  const loading = needsClientFilter ? allLoading : apiLoading;
+  const error = apiError;
 
   if (error) {
     return (
