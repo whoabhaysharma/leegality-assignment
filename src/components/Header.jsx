@@ -1,29 +1,14 @@
-import { useState, useEffect } from 'react';
 import { Search, ShoppingCart, Clock, User, Menu, X } from 'lucide-react';
 import { useFilters } from '../context/FilterContext';
 
-export function Header() {
+export function Header({ onMenuToggle, isSidebarOpen }) {
   const { filters, updateFilter } = useFilters();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    const handleToggle = () => {
-      setIsSidebarOpen((prev) => !prev);
-    };
-
-    window.addEventListener('toggle-sidebar', handleToggle);
-    return () => window.removeEventListener('toggle-sidebar', handleToggle);
-  }, []);
-
-  const handleMenuClick = () => {
-    window.dispatchEvent(new Event('toggle-sidebar'));
-  };
 
   return (
     <header className="bg-gray-700 px-3 py-2.5 sm:px-4 sm:py-3 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex items-center gap-2 sm:gap-4">
         <button
-          onClick={handleMenuClick}
+          onClick={onMenuToggle}
           className="text-white p-1.5 hover:bg-white/10 rounded-lg transition-colors"
           aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
         >

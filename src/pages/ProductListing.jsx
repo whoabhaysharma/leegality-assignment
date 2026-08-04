@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useFilters } from '../context/FilterContext';
 import { useProducts, useCategories } from '../hooks/useProducts';
 import { getUniqueBrands } from '../utils/helpers';
@@ -9,9 +9,8 @@ import { Spinner } from '../components/common/Spinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { X } from 'lucide-react';
 
-export function ProductListing() {
+export function ProductListing({ isSidebarOpen, onSidebarClose }) {
   const { filters, currentPage, itemsPerPage, setCurrentPage } = useFilters();
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const skip = (currentPage - 1) * itemsPerPage;
   const hasPriceFilter = filters.minPrice || filters.maxPrice;
@@ -31,17 +30,6 @@ export function ProductListing() {
   });
 
   const { categories } = useCategories();
-
-  useEffect(() => {
-    const handleMenuToggle = () => {
-      setShowMobileFilters((prev) => !prev);
-    };
-
-    window.toggleSidebar = handleMenuToggle;
-    return () => {
-      delete window.toggleSidebar;
-    };
-  }, []);
 
   const filteredProducts = useMemo(() => {
     if (!needsClientFilter) return apiProducts;
@@ -108,8 +96,8 @@ export function ProductListing() {
         </main>
       </div>
 
-      {showMobileFilters && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/50" onClick={() => setShowMobileFilters(false)}>
+      {isSidebarOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/50" onClick={onSidebarClose}>
           <div
             className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
@@ -117,7 +105,7 @@ export function ProductListing() {
             <div className="sticky top-0 bg-white z-10 flex items-center justify-between p-4 border-b border-gray-200">
               <h2 className="text-lg font-semibold text-gray-800">Filters</h2>
               <button
-                onClick={() => setShowMobileFilters(false)}
+                onClick={onSidebarClose}
                 className="p-1 hover:bg-gray-100 rounded-lg"
               >
                 <X size={20} className="text-gray-600" />
