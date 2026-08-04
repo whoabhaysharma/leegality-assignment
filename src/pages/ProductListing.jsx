@@ -75,8 +75,8 @@ export function ProductListing({ isSidebarOpen, onSidebarClose }) {
               <Spinner size="large" />
             </div>
           ) : paginatedProducts.length === 0 ? (
-            <div className="flex justify-center items-center min-h-[300px] sm:min-h-[400px] text-gray-500 text-base sm:text-lg">
-              No products found matching your filters.
+              <div className="flex justify-center items-center min-h-[300px] sm:min-h-[400px] text-gray-500 text-base sm:text-lg">
+              Nothing matched your filters.
             </div>
           ) : (
             <>

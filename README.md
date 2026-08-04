@@ -84,7 +84,3 @@ src/
 ## Tech
 
 React 19, Vite, React Router v7, Tailwind CSS, Lucide icons.
-
-## License
-
-MIT

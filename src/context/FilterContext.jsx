@@ -40,25 +40,15 @@ export function FilterProvider({ children }) {
     setCurrentPage(1);
   }, []);
 
-  const value = {
-    filters,
-    currentPage,
-    itemsPerPage,
-    updateFilter,
-    resetFilters,
-    toggleBrand,
-    setCurrentPage,
-  };
-
   return (
-    <FilterContext.Provider value={value}>{children}</FilterContext.Provider>
+    <FilterContext.Provider
+      value={{ filters, currentPage, itemsPerPage, updateFilter, resetFilters, toggleBrand, setCurrentPage }}
+    >
+      {children}
+    </FilterContext.Provider>
   );
 }
 
 export function useFilters() {
-  const context = useContext(FilterContext);
-  if (!context) {
-    throw new Error('useFilters must be used within a FilterProvider');
-  }
-  return context;
+  return useContext(FilterContext);
 }
