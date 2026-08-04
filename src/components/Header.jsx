@@ -1,14 +1,18 @@
-import { Search, ShoppingCart, Clock, User, Menu } from 'lucide-react';
+import { Search, ShoppingCart, Clock, User, Menu, X } from 'lucide-react';
 import { useFilters } from '../context/FilterContext';
 
-export function Header() {
+export function Header({ onMenuToggle, isSidebarOpen }) {
   const { filters, updateFilter } = useFilters();
 
   return (
     <header className="bg-gray-700 px-3 py-2.5 sm:px-4 sm:py-3 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex items-center gap-2 sm:gap-4">
-        <button className="text-white p-1.5 hover:bg-white/10 rounded-lg transition-colors" aria-label="Menu">
-          <Menu size={22} />
+        <button
+          onClick={onMenuToggle}
+          className="text-white p-1.5 hover:bg-white/10 rounded-lg transition-colors"
+          aria-label={isSidebarOpen ? 'Close menu' : 'Open menu'}
+        >
+          {isSidebarOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
         <div className="flex-1 max-w-xl mx-auto relative">
