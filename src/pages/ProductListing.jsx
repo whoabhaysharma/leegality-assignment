@@ -24,7 +24,7 @@ export function ProductListing() {
     loading,
     error,
   } = useProducts({
-    limit: needsClientFilter ? 100 : itemsPerPage,
+    limit: needsClientFilter ? 50 : itemsPerPage,
     skip: needsClientFilter ? 0 : skip,
     category: filters.category || null,
     search: filters.search || null,
