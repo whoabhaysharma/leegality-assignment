@@ -4,6 +4,7 @@ import { formatPrice } from '../utils/helpers';
 import { Spinner } from '../components/common/Spinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { StarRating } from '../components/common/StarRating';
+import { Pagination } from '../components/Pagination';
 import { ArrowLeft } from 'lucide-react';
 
 const REVIEWS = [
@@ -19,10 +20,21 @@ const REVIEWS = [
   },
 ];
 
+const TOTAL_PRODUCTS = 30;
+
 export function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { product, loading, error } = useProduct(id);
+
+  const currentId = Number(id);
+  const currentPage = currentId;
+  const totalPages = TOTAL_PRODUCTS;
+
+  const handlePageChange = (page) => {
+    navigate(`/product/${page}`);
+    window.scrollTo(0, 0);
+  };
 
   if (loading) {
     return (
@@ -104,6 +116,12 @@ export function ProductDetail() {
           </div>
         </div>
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 }
