@@ -1,21 +1,66 @@
-# ShopHub - E-Commerce Product Listing Application
+# Leegality Frontend Assessment
 
-A React-based e-commerce product listing application built for the Leegality Frontend Engineer Assessment.
+A simple e-commerce product listing app built with React. You can browse products, filter them by category/price/brand, search, and view product details.
 
-## Features
+## Getting Started
 
-- **Product Listing Page**: Display products in a responsive grid with filtering capabilities
-- **Product Detail Page**: View detailed information about a specific product
-- **Filtering**: Filter by category, price range, and brand
-- **Pagination**: Navigate through products with smart pagination
-- **Responsive Design**: Works on desktop, tablet, and mobile devices
+First, make sure you have Node.js installed (version 18 or higher works fine).
 
-## Tech Stack
+```bash
+# Clone the repo
+git clone <repository-url>
+cd leegality-ecommerce
 
-- **React 19** - UI framework
-- **Vite** - Build tool and dev server
-- **React Router v7** - Client-side routing
-- **CSS Modules** - Scoped styling
+# Install dependencies
+npm install
+
+# Run the dev server
+npm run dev
+```
+
+Then open [http://localhost:5173](http://localhost:5173) in your browser. That's it.
+
+Other commands you might need:
+- `npm run build` - builds for production
+- `npm run preview` - previews the production build
+- `npm run lint` - runs the linter
+
+## What It Does
+
+Two main screens:
+
+**Product Listing Page** - shows products in a grid with filters on the left sidebar. You can filter by category, price range, and brand. Pagination at the bottom lets you navigate through pages.
+
+**Product Detail Page** - click any product to see its full details including description, brand, category, and reviews. There's pagination at the bottom to jump between products.
+
+## Assumptions
+
+I made a few assumptions while building this:
+
+1. **The DummyJSON API is reliable** - I'm assuming it's always available and returns consistent data. In a real app, I'd add retry logic and offline handling.
+
+2. **Price and brand filtering has to be client-side** - The DummyJSON API doesn't support filtering by price or brand, so I fetch products from the API (with category/search applied) and then filter locally for price and brand.
+
+3. **Filters don't persist on refresh** - The filter state lives in React Context, which resets when you reload the page. I could have used localStorage to persist them, but kept it simple for this assessment.
+
+4. **Reviews are hardcoded** - The DummyJSON API doesn't have a reviews endpoint for individual products, so I used static review data.
+
+5. **30 total products for detail pagination** - The detail page pagination assumes there are 30 products total since the API doesn't expose this count directly.
+
+## How I Built It
+
+**Why React Context instead of Redux?**
+For this scale, Context is enough. Redux would be overkill and add unnecessary boilerplate. If this grew into a larger app with more complex state, I'd consider Redux or Zustand.
+
+**Why Tailwind instead of CSS Modules?**
+Tailwind lets me move faster and keeps styling consistent. For a bigger project with a design system, I might use CSS Modules or styled-components for more control.
+
+**Why separate API calls for category/search vs price/brand?**
+The DummyJSON API supports category and server-side search (`/products/search?q=`), so I use those. But it doesn't support price or brand filtering, so those have to be done client-side. When price/brand filters are active, I fetch 50 products and filter locally.
+
+**Custom debounce hook** - Created `useDebounce` to avoid hammering the API on every keystroke while searching. 500ms delay feels natural.
+
+**Component structure** - Reusable components go in `components/common/` (Spinner, ErrorMessage, StarRating). Feature components sit at the component root (ProductCard, FilterSidebar, Pagination). Pages handle layout and data fetching.
 
 ## Project Structure
 
@@ -23,109 +68,67 @@ A React-based e-commerce product listing application built for the Leegality Fro
 src/
 ├── components/
 │   ├── common/
-│   │   ├── Button.jsx          # Reusable button component
-│   │   ├── Input.jsx           # Reusable input component
-│   │   ├── Spinner.jsx         # Loading spinner
-│   │   └── ErrorMessage.jsx    # Error display component
-│   ├── Header.jsx              # Navigation header
-│   ├── FilterSidebar.jsx       # Filter panel
-│   ├── Pagination.jsx          # Pagination controls
-│   └── ProductCard.jsx         # Product card component
+│   │   ├── Spinner.jsx         # Loading indicator
+│   │   ├── ErrorMessage.jsx    # Error display with retry
+│   │   └── StarRating.jsx      # Reusable star rating
+│   ├── Header.jsx              # Top nav with search
+│   ├── FilterSidebar.jsx       # Left filter panel
+│   ├── Pagination.jsx          # Page navigation
+│   └── ProductCard.jsx         # Product grid card
 ├── pages/
-│   ├── ProductListing.jsx      # Product listing page
+│   ├── ProductListing.jsx      # Main listing page
 │   └── ProductDetail.jsx       # Product detail page
 ├── hooks/
-│   └── useProducts.js          # Custom hooks for API calls
+│   ├── useProducts.js          # Data fetching hooks
+│   └── useDebounce.js          # Debounce utility
 ├── context/
 │   └── FilterContext.jsx       # Filter state management
 ├── services/
-│   └── api.js                  # API service layer
-├── utils/
-│   └── helpers.js              # Utility functions
-├── App.jsx                     # Main app component
-└── main.jsx                    # Entry point
+│   └── api.js                  # API layer
+└── utils/
+    └── helpers.js              # Utility functions
 ```
 
-## Setup Instructions
+## If I Had More Time
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd leegality-ecommerce
-   ```
+Honestly, there's a lot I'd improve:
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+**Better UX**
+- Skeleton loading screens instead of spinners - feels faster
+- URL sync so filters are shareable and survive page refresh
+- Sort options (by price, rating, name)
+- Smooth transitions when navigating between pages
 
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
+**Code Quality**
+- Unit tests with Jest and React Testing Library
+- E2E tests with Playwright
+- TypeScript for better type safety
+- Proper error boundaries
 
-4. **Open in browser**
-   Navigate to `http://localhost:5173`
+**Features**
+- Shopping cart with localStorage persistence
+- Wishlist/favorites
+- Infinite scroll as an alternative to pagination
+- Better mobile gestures (swipe to close sidebar)
 
-## API Endpoints Used
+**Performance**
+- Virtual scrolling for large product lists
+- Image lazy loading with intersection observer
+- Caching API responses to avoid redundant requests
 
-- `GET /products` - Fetch all products
-- `GET /products/categories` - Fetch product categories
-- `GET /products/category/{category}` - Fetch products by category
-- `GET /products/{id}` - Fetch single product details
+**Polish**
+- Keyboard navigation support
+- Better accessibility (ARIA labels, focus management)
+- Dark mode toggle
+- PWA with offline support
 
-## Architecture Decisions
+## Tech Stack
 
-### State Management
-- Used React Context for filter state to avoid prop drilling
-- Custom hooks for data fetching to keep components clean
-
-### Component Structure
-- Reusable UI components in `common/` folder
-- Feature-specific components at component root
-- Pages contain page-level logic and layout
-
-### Styling
-- CSS Modules for scoped, maintainable styles
-- CSS custom properties for theming
-- Mobile-first responsive design
-
-### Error Handling
-- Loading states for async operations
-- Error boundaries with retry functionality
-- Graceful degradation for missing data
-
-## Assumptions
-
-1. **API Reliability**: DummyJSON API is available and returns consistent data
-2. **Client-side Filtering**: Price and brand filtering done client-side after fetching products
-3. **Category Filtering**: Uses server-side category filtering for better performance
-4. **Filter Persistence**: Filters are maintained in context but reset on page refresh (could be enhanced with localStorage)
-
-## Improvements with More Time
-
-1. **URL Sync**: Sync filter state with URL query parameters for shareable links
-2. **Debounced Filtering**: Add debounce to price range inputs
-3. **Skeleton Loading**: Implement skeleton screens for better UX
-4. **Image Lazy Loading**: Add intersection observer for lazy loading images
-5. **Search Functionality**: Add search bar with debounced API calls
-6. **Sort Options**: Add sorting by price, rating, name
-7. **Wishlist**: Add wishlist/favorites functionality
-8. **Cart**: Implement shopping cart with local storage persistence
-9. **Unit Tests**: Add Jest and React Testing Library tests
-10. **E2E Tests**: Add Cypress or Playwright tests
-11. **Performance**: Implement virtual scrolling for large product lists
-12. **Accessibility**: Add ARIA labels and keyboard navigation
-13. **PWA**: Make it a Progressive Web App with offline support
-
-## Scripts
-
-```bash
-npm run dev      # Start development server
-npm run build    # Build for production
-npm run preview  # Preview production build
-npm run lint     # Run ESLint
-```
+- React 19
+- Vite
+- React Router v7
+- Tailwind CSS
+- Lucide React (icons)
 
 ## License
 
