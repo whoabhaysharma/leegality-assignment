@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useFilters } from '../context/FilterContext';
-import { useProducts, useAllProducts, useCategories } from '../hooks/useProducts';
+import { useProducts, useCategories } from '../hooks/useProducts';
 import { getUniqueBrands } from '../utils/helpers';
 import { ProductCard } from '../components/ProductCard';
 import { FilterSidebar } from '../components/FilterSidebar';
@@ -14,7 +14,6 @@ export function ProductListing() {
   const [showFilters, setShowFilters] = useState(true);
 
   const skip = (currentPage - 1) * itemsPerPage;
-
   const hasPriceFilter = filters.minPrice || filters.maxPrice;
   const hasBrandFilter = filters.brands.length > 0;
   const needsClientFilter = hasPriceFilter || hasBrandFilter;
@@ -22,26 +21,21 @@ export function ProductListing() {
   const {
     products: apiProducts,
     total: apiTotal,
-    loading: apiLoading,
-    error: apiError,
+    loading,
+    error,
   } = useProducts({
-    limit: needsClientFilter ? 100 : itemsPerPage,
+    limit: needsClientFilter ? 200 : itemsPerPage,
     skip: needsClientFilter ? 0 : skip,
     category: filters.category || null,
     search: filters.search || null,
   });
 
-  const {
-    products: allProducts,
-    loading: allLoading,
-  } = useAllProducts();
-
   const { categories } = useCategories();
 
-  const sourceProducts = needsClientFilter ? allProducts : apiProducts;
-
   const filteredProducts = useMemo(() => {
-    return sourceProducts.filter((product) => {
+    if (!needsClientFilter) return apiProducts;
+
+    return apiProducts.filter((product) => {
       if (hasPriceFilter) {
         const price = product.price;
         if (filters.minPrice && price < Number(filters.minPrice)) return false;
@@ -50,15 +44,16 @@ export function ProductListing() {
       if (hasBrandFilter && !filters.brands.includes(product.brand)) return false;
       return true;
     });
-  }, [sourceProducts, filters.minPrice, filters.maxPrice, filters.brands, hasPriceFilter, hasBrandFilter]);
+  }, [apiProducts, filters.minPrice, filters.maxPrice, filters.brands, needsClientFilter, hasPriceFilter, hasBrandFilter]);
 
-  const allBrands = useMemo(() => getUniqueBrands(allProducts), [allProducts]);
+  const allBrands = useMemo(() => getUniqueBrands(apiProducts), [apiProducts]);
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
-  const paginatedProducts = filteredProducts.slice(skip, skip + itemsPerPage);
-
-  const loading = needsClientFilter ? allLoading : apiLoading;
-  const error = apiError;
+  const totalPages = needsClientFilter
+    ? Math.ceil(filteredProducts.length / itemsPerPage)
+    : Math.ceil(apiTotal / itemsPerPage);
+  const paginatedProducts = needsClientFilter
+    ? filteredProducts.slice(skip, skip + itemsPerPage)
+    : filteredProducts;
 
   if (error) {
     return (
